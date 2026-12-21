@@ -1,0 +1,352 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH PINGINFOVIEWY 1 "December 2026" "pinginfoviewy" "User Commands"
+.SH NAME
+pinginfoviewy \- ping many hosts at once and show the results in a table
+.SH SYNOPSIS
+.B pinginfoviewy
+[\fIOPTION\fR]... [\fIHOST\fR]...
+.SH DESCRIPTION
+.B pinginfoviewy
+pings many hosts at once and shows the results in a table: succeeded and
+failed counts, ping times, TTL, host name and MAC address of every host,
+with the ping history of the selected host below.
+It reproduces the behaviour of the Windows utility PingInfoView and reads
+and writes its configuration file.
+.PP
+Each
+.I HOST
+is a host name, an IP address, an IPv4 range
+(192.168.0.10\-192.168.0.20), a CIDR block (192.168.0.0/24) or, for a TCP
+connection test instead of an ICMP ping,
+.IR HOST : PORT
+or
+.RI [ IPv6 ]: PORT .
+.PP
+Hosts given on the command line or with
+.B \-\-load\-file
+are pinged at once in place of the saved list.
+They and any setting options apply to that run only.
+.PP
+Without a save option the window opens.
+With one or more, the hosts are pinged without opening a window, the
+results are saved and the program exits.
+.SH OPTIONS
+.SS General options
+.TP
+\fB\-f\fR, \fB\-\-load\-file\fR \fIFILE\fR
+Read the host list from FILE (\- for standard input).
+.TP
+\fB\-\-config\fR \fIFILE\fR
+Use the configuration FILE, or the saved configuration of that name.
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Display this help and exit.
+.TP
+\fB\-V\fR, \fB\-\-version\fR
+Output version information and exit.
+.SS Save options
+.TP
+\fB\-\-text\fR \fIFILE\fR
+Save as a text file, one block per host (\- for standard output).
+.TP
+\fB\-\-tab\fR \fIFILE\fR
+Save as a tab\-delimited file (\- for standard output).
+.TP
+\fB\-\-csv\fR \fIFILE\fR
+Save as a comma\-delimited file (\- for standard output).
+.TP
+\fB\-\-tabular\fR \fIFILE\fR
+Save as a text file with aligned columns (\- for standard output).
+.TP
+\fB\-\-html\fR \fIFILE\fR
+Save as an HTML table, one row per host (\- for standard output).
+.TP
+\fB\-\-vhtml\fR \fIFILE\fR
+Save as HTML, one small table per host (\- for standard output).
+.TP
+\fB\-\-xml\fR \fIFILE\fR
+Save as an XML file (\- for standard output).
+.TP
+\fB\-c\fR, \fB\-\-count\fR \fIN\fR
+Ping every host N times before saving (default 1).
+.SS Settings
+Each setting overrides the configuration file for this run.
+A boolean setting is switched on with
+.BI \-\- name
+and off with
+.BI \-\- name =false\fR.
+.TP
+\fB\-\-ping\-every\fR
+Keep pinging every \-\-interval seconds (false = one pass only) (default true).
+.TP
+\fB\-\-interval\fR \fIN\fR
+Seconds between pings of the same host (default 30).
+.TP
+\fB\-\-ping\-timeout\fR \fIN\fR
+Ping timeout in milliseconds (default 1000).
+.TP
+\fB\-\-ping\-size\fR \fIN\fR
+ICMP payload size in bytes (default 32).
+.TP
+\fB\-\-ip\-options\fR
+Apply \-\-ttl and \-\-dont\-fragment (implied when either is given).
+.TP
+\fB\-\-ttl\fR \fIN\fR
+IP time to live / hop limit, used with \-\-ip\-options (default 64).
+.TP
+\fB\-\-dont\-fragment\fR
+Set the IP don\(aqt\-fragment flag, used with \-\-ip\-options.
+.TP
+\fB\-\-ipv6\fR
+Resolve host names to IPv6 first, then IPv4.
+.TP
+\fB\-\-source\-ipv4\fR \fITEXT\fR
+Source IPv4 address to ping from.
+.TP
+\fB\-\-source\-ipv6\fR \fITEXT\fR
+Source IPv6 address to ping from.
+.TP
+\fB\-\-desc\-format\fR
+Host list lines are \(aqhost description\(aq.
+.TP
+\fB\-\-resolve\-every\-ping\fR
+Resolve host names again before every ping.
+.TP
+\fB\-\-resolve\-addresses\fR
+Look up the host name of IP addresses (default true).
+.TP
+\fB\-\-update\-mac\-addresses\fR
+Look up the MAC address of answering hosts (default true).
+.TP
+\fB\-\-skip\-first\-address\fR
+Skip the first address of a CIDR block.
+.TP
+\fB\-\-skip\-last\-address\fR
+Skip the last address of a CIDR block (default true).
+.TP
+\fB\-\-start\-immediately\fR
+Start pinging without showing the Ping Options dialog.
+.TP
+\fB\-\-remember\-addresses\fR
+Save the host list beside the configuration file (default true).
+.TP
+\fB\-\-profile\fR \fITEXT\fR
+Ping profile (a saved host list) to ping; empty uses the configuration\(aqs own list.
+.TP
+\fB\-\-max\-concurrent\-pings\fR \fIN\fR
+Maximum number of pings in flight at once (default 500).
+.TP
+\fB\-\-limit\-accumulated\-pings\fR
+Limit the ping results kept for the lower pane (default true).
+.TP
+\fB\-\-max\-accumulated\-pings\fR \fIN\fR
+Maximum ping results kept for the lower pane (default 50000).
+.TP
+\fB\-\-window\-title\fR \fITEXT\fR
+Custom window title.
+.TP
+\fB\-\-show\-lower\-pane\fR
+Show the per\-host ping history pane (default true).
+.TP
+\fB\-\-lower\-pane\-mode\fR \fIN\fR
+1 = every ping, 2 = failed only, 3 = status changes, 4 = off (default 1).
+.TP
+\fB\-\-auto\-scroll\-lower\-pane\fR
+Keep the newest ping visible (default true).
+.TP
+\fB\-\-grid\-lines\fR
+Draw lines between the table cells.
+.TP
+\fB\-\-tooltips\fR
+Show the full text of a cell in a tooltip (default true).
+.TP
+\fB\-\-black\-background\fR
+White text on a black background.
+.TP
+\fB\-\-mark\-odd\-even\-rows\fR
+Alternate row colours.
+.TP
+\fB\-\-mark\-failed\-pings\fR
+Show failed hosts and pings in red.
+.TP
+\fB\-\-hide\-disabled\-items\fR
+Hide disabled hosts.
+.TP
+\fB\-\-display\-mode\fR \fIN\fR
+1 = all hosts, 2 = succeeded only, 3 = failed only (default 1).
+.TP
+\fB\-\-high\-resolution\fR
+Show ping times with microsecond precision.
+.TP
+\fB\-\-gmt\fR
+Show and save times in GMT instead of local time.
+.TP
+\fB\-\-mac\-format\fR \fIN\fR
+1 = 00\-11\-22\-AA\-BB\-CC, 2 = 00:11:22:aa:bb:cc, 3 = 001122AABBCC (default 2).
+.TP
+\fB\-\-sort\-on\-every\-update\fR
+Re\-sort the table after every update.
+.TP
+\fB\-\-sort\fR \fIN\fR
+Index of the column to sort by plus 4096 for descending (default 19).
+.TP
+\fB\-\-pings\-sort\fR \fIN\fR
+Lower pane column to sort by, plus 4096 for descending.
+.TP
+\fB\-\-header\-line\fR
+Write a header line to CSV and tab\-delimited files (default true).
+.TP
+\fB\-\-font\fR \fITEXT\fR
+Table font, as a Qt font description.
+.TP
+\fB\-\-beep\-on\-fail\fR
+Play a sound on failed pings.
+.TP
+\fB\-\-beep\-on\-succeed\fR
+Play a sound when a host answers again after failing.
+.TP
+\fB\-\-fail\-sound\-type\fR \fIN\fR
+1\-6 = built\-in tones, 7 = \-\-fail\-sound\-file (default 1).
+.TP
+\fB\-\-succeed\-sound\-type\fR \fIN\fR
+1\-6 = built\-in tones, 7 = \-\-succeed\-sound\-file (default 1).
+.TP
+\fB\-\-fail\-sound\-file\fR \fITEXT\fR
+WAV file to play on failed pings.
+.TP
+\fB\-\-succeed\-sound\-file\fR \fITEXT\fR
+WAV file to play when a host answers again.
+.TP
+\fB\-\-fail\-threshold\fR \fIN\fR
+Consecutive failed pings before sounds and commands fire (default 1).
+.TP
+\fB\-\-succeed\-threshold\fR \fIN\fR
+Consecutive succeeded pings before the recovery sound and command fire (default 1).
+.TP
+\fB\-\-exec\-on\-fail\fR
+Run \-\-fail\-command when a host starts failing.
+.TP
+\fB\-\-fail\-command\fR \fITEXT\fR
+Shell command; %IPAddress% style variables are replaced.
+.TP
+\fB\-\-exec\-on\-succeed\fR
+Run \-\-succeed\-command when a host recovers.
+.TP
+\fB\-\-succeed\-command\fR \fITEXT\fR
+Shell command; %IPAddress% style variables are replaced.
+.TP
+\fB\-\-auto\-export\fR
+Save the table to a file periodically.
+.TP
+\fB\-\-auto\-export\-only\-on\-change\fR
+Skip the automatic export when nothing changed.
+.TP
+\fB\-\-auto\-export\-seconds\fR \fIN\fR
+Seconds between automatic exports (default 60).
+.TP
+\fB\-\-auto\-export\-file\fR \fITEXT\fR
+File to export to.
+.TP
+\fB\-\-auto\-export\-file\-type\fR \fIN\fR
+1 = text, 2 = tab, 3 = tabular, 4 = CSV, 5 = HTML, 6 = vertical HTML, 7 = XML (default 4).
+.TP
+\fB\-\-auto\-export\-new\-file\fR \fIN\fR
+0 = overwrite the same file, 1 = new file on every save.
+.TP
+\fB\-\-auto\-export\-naming\fR \fIN\fR
+Name of new files: 1 = numbered, 2 = date and time (default 1).
+.TP
+\fB\-\-log\-pings\fR
+Write pings to \-\-log\-file.
+.TP
+\fB\-\-log\-mode\fR \fIN\fR
+1 = log every ping, 2 = log failed pings (default 1).
+.TP
+\fB\-\-log\-file\fR \fITEXT\fR
+Ping log file.
+.TP
+\fB\-\-log\-file\-type\fR \fIN\fR
+2 = tab\-delimited, 4 = comma\-delimited (default 4).
+.TP
+\fB\-\-tray\fR
+Put an icon in the system tray.
+.TP
+\fB\-\-start\-hidden\fR
+Start hidden in the tray (needs \-\-tray).
+.TP
+\fB\-\-always\-on\-top\fR
+Keep the window above other windows.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+A host that does not answer is a result, not an error.
+.TP
+.B 1
+An error occurred.
+.TP
+.B 2
+Invalid usage.
+.SH FILES
+.TP
+.I ~/.config/pinginfoviewy/pinginfoviewy.cfg
+Settings, in the format of the original PingInfoView.cfg.
+.TP
+.I ~/.config/pinginfoviewy/pinginfoviewy_hosts.txt
+The host list, exactly as typed.
+.TP
+.I ~/.config/pinginfoviewy/profiles/
+Ping profiles: named host lists, one text file each.
+.PP
+The files are rewritten when the program exits, so edit them while it is
+closed.
+.SH NOTES
+ICMP pings use unprivileged sockets.
+If every ping fails with "Cannot open ICMP socket", allow them with
+.PP
+.RS
+.EX
+sysctl \-w net.ipv4.ping_group_range="0 2147483647"
+.EE
+.RE
+.PP
+TCP pings need no permission.
+.SH EXAMPLES
+Open the window and ping a network:
+.PP
+.RS
+.EX
+pinginfoviewy 192.168.1.0/24
+.EE
+.RE
+.PP
+Ping the hosts of a file every two seconds:
+.PP
+.RS
+.EX
+pinginfoviewy \-f hosts.txt \-\-desc\-format \-\-interval 2
+.EE
+.RE
+.PP
+Start with the saved configuration "office":
+.PP
+.RS
+.EX
+pinginfoviewy \-\-config office
+.EE
+.RE
+.PP
+Ping two hosts three times without a window and print the result as CSV:
+.PP
+.RS
+.EX
+pinginfoviewy \-\-csv \- \-\-count 3 \-\-ping\-timeout 1000 example.com 1.1.1.1:443
+.EE
+.RE
+.SH REPORTING BUGS
+https://github.com/silversword411/pinginfoviewy/issues
+.SH COPYRIGHT
+Copyright \(co 2026 silversword411 and contributors.
+License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.

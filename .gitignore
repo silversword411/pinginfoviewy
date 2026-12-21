@@ -1,0 +1,12 @@
+/bin/
+/dist/
+*.test
+*.out
+coverage.*
+.DS_Store
+.idea/
+.vscode/
+/cmd/pinginfoviewy/*.syso
+# makepkg output when the AUR package is built in place
+/packaging/aur/*
+!/packaging/aur/PKGBUILD

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>io.github.silversword411.pinginfoviewy</id>
+  <name>PingInfoViewY</name>
+  <summary>Ping many hosts at once and watch the results in a table</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.silversword411">
+    <name>silversword411</name>
+  </developer>
+  <description>
+    <p>
+      PingInfoViewY pings many hosts at once, by ICMP over IPv4 and IPv6 or
+      by TCP connection, and shows the results in a table. It reproduces
+      the behaviour of the Windows utility PingInfoView and reads and
+      writes its configuration file.
+    </p>
+    <ul>
+      <li>Host lists with IP ranges, CIDR blocks, descriptions and groups</li>
+      <li>Per-host statistics, a ping graph and the ping history of the selected host</li>
+      <li>Export to text, CSV, HTML and XML, in the window or from the command line</li>
+      <li>A sound and a command when a host fails or recovers</li>
+      <li>Saved configurations and ping profiles</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">pinginfoviewy.desktop</launchable>
+  <provides>
+    <binary>pinginfoviewy</binary>
+  </provides>
+  <url type="homepage">https://github.com/silversword411/pinginfoviewy</url>
+  <url type="bugtracker">https://github.com/silversword411/pinginfoviewy/issues</url>
+  <url type="vcs-browser">https://github.com/silversword411/pinginfoviewy</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The host table with the ping history of the selected host</caption>
+      <image>https://raw.githubusercontent.com/silversword411/pinginfoviewy/main/docs/screenshot.png</image>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>Network</category>
+    <category>Monitor</category>
+  </categories>
+  <keywords>
+    <keyword>ping</keyword>
+    <keyword>icmp</keyword>
+    <keyword>network</keyword>
+    <keyword>latency</keyword>
+  </keywords>
+  <content_rating type="oars-1.1"/>
+</component>

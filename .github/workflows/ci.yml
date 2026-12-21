@@ -1,0 +1,173 @@
+name: CI
+
+# Tests and builds the program on every system. The release workflow calls
+# this file too, so the files of a release are built exactly as they are
+# tested here; each job uploads its part as a "release-*" artifact.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      version:
+        description: Version to build, e.g. v1.2.3 (the leading "v" is dropped)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  # Read by the Makefile.
+  VERSION: ${{ inputs.version || format('0.0.0+{0}', github.sha) }}
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install Qt 6
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config \
+            qt6-base-dev qt6-multimedia-dev libgl1-mesa-dev dpkg-dev lintian
+      - run: make vet
+      - run: make test
+      - run: make smoke
+      - run: make tarball deb
+      - name: Check the package
+        run: |
+          lintian dist/*.deb || true
+          sudo apt-get install -y ./dist/*.deb
+          pinginfoviewy --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: |
+            dist/*.tar.gz
+            dist/*.deb
+          if-no-files-found: error
+
+  debian:
+    runs-on: ubuntu-24.04
+    container: debian:13
+    steps:
+      - name: Install Qt 6
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git make build-essential \
+            pkg-config qt6-base-dev qt6-multimedia-dev libgl1-mesa-dev dpkg-dev lintian
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: make test
+        env:
+          GOFLAGS: -buildvcs=false
+      - run: make deb
+        env:
+          GOFLAGS: -buildvcs=false
+      - name: Check the package
+        run: |
+          lintian dist/*.deb || true
+          apt-get install -y ./dist/*.deb
+          pinginfoviewy --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-debian
+          path: dist/*.deb
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install Qt 6
+        run: brew install qt pkg-config
+      - run: make test
+      - run: make tarball
+      - run: bin/pinginfoviewy --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  # The Windows code, built and tested on Windows with Qt as DLLs.
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    env:
+      GOROOT: /ucrt64/lib/go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            make
+            git
+            mingw-w64-ucrt-x86_64-go
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-multimedia
+      - run: make test
+      - run: make smoke
+
+  # The Windows download: one portable .exe with Qt linked in, cross-compiled
+  # on Linux (packaging/windows).
+  windows-portable:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: make windows-static CONTAINER=docker
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: dist/*.zip
+          if-no-files-found: error
+
+  # Runs the portable .exe on a Windows machine that has no Qt and no MSYS2
+  # on the PATH.
+  windows-portable-test:
+    needs: windows-portable
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-windows
+      - name: Unzip and run
+        shell: pwsh
+        run: |
+          Expand-Archive -Path (Get-Item pinginfoviewy-*-windows-amd64.zip) -DestinationPath app
+          Get-ChildItem app
+          if ((Get-ChildItem app -File).Count -ne 2) { throw "the zip must hold the .exe and the licence only" }
+          function Run([string[]]$arguments, [string]$out) {
+            $p = Start-Process -FilePath app\pinginfoviewy.exe -ArgumentList $arguments `
+              -Wait -PassThru -RedirectStandardOutput $out
+            if ($p.ExitCode -ne 0) { throw "pinginfoviewy $arguments exited with $($p.ExitCode)" }
+          }
+          Run @('--version') version.txt
+          Get-Content version.txt
+          if (-not (Select-String -Path version.txt -Pattern '^pinginfoviewy \d')) { throw "no version printed" }
+          Run @('--csv', '-', '--count', '1', '--resolve-addresses=false', '127.0.0.1') ping.csv
+          Get-Content ping.csv
+          if (-not (Select-String -Path ping.csv -Pattern 'Succeeded')) { throw "the ping of 127.0.0.1 did not succeed" }
+          Run @('--config', 'smoke\test.cfg', '--resolve-addresses=false', '--interval', '1',
+                '--screenshot', 'window.png', '127.0.0.1', '127.0.0.1:1') window.txt
+          if (-not (Test-Path window.png) -or (Get-Item window.png).Length -eq 0) { throw "the window did not open" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-portable-window
+          path: window.png

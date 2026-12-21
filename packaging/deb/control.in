@@ -1,0 +1,19 @@
+Package: pinginfoviewy
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: silversword411 <silversword411@users.noreply.github.com>
+Installed-Size: @SIZE@
+Depends: @DEPENDS@
+Section: net
+Priority: optional
+Homepage: https://github.com/silversword411/pinginfoviewy
+Description: ping many hosts at once and watch the results in a table
+ PingInfoViewY pings many hosts at once, by ICMP over IPv4 and IPv6 or by
+ TCP connection, and shows succeeded and failed counts, ping times, TTL,
+ host name and MAC address of every host in a table, with the ping history
+ of the selected host below.
+ .
+ It can save the table as text, CSV, HTML or XML, also from the command
+ line without opening a window, and play a sound or run a command when a
+ host fails or recovers. It reproduces the behaviour of the Windows utility
+ PingInfoView and reads and writes its configuration file.

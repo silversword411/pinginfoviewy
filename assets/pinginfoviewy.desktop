@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=PingInfoViewY
+GenericName=Multiple Host Ping Tool
+Comment=Ping many hosts at once and watch the results in a table
+Exec=pinginfoviewy
+Icon=pinginfoviewy
+Terminal=false
+Categories=Network;Monitor;Qt;
+Keywords=ping;icmp;network;monitor;latency;
+StartupWMClass=pinginfoviewy

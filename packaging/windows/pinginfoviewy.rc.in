@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Icon and version details of pinginfoviewy.exe. build.sh fills in the
+// version and compiles this to a .syso file that the Go linker picks up.
+
+1 ICON "pinginfoviewy.ico"
+
+1 VERSIONINFO
+FILEVERSION     @V1@,@V2@,@V3@,0
+PRODUCTVERSION  @V1@,@V2@,@V3@,0
+FILEOS          0x40004L
+FILETYPE        0x1L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",      "silversword411 and contributors"
+            VALUE "FileDescription",  "PingInfoViewY"
+            VALUE "FileVersion",      "@VERSION@"
+            VALUE "InternalName",     "pinginfoviewy"
+            VALUE "LegalCopyright",   "Copyright (C) 2026 silversword411 and contributors. GPL-3.0-or-later."
+            VALUE "OriginalFilename", "pinginfoviewy.exe"
+            VALUE "ProductName",      "PingInfoViewY"
+            VALUE "ProductVersion",   "@VERSION@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 0x04B0
+    END
+END

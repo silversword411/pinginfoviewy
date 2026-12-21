@@ -1,0 +1,41 @@
+# Maintainer: silversword411 <silversword411 at users dot noreply dot github dot com>
+#
+# This is the reference copy. The published one lives in the AUR repository
+# ssh://aur@aur.archlinux.org/pinginfoviewy.git; see docs/RELEASING.md.
+
+pkgname=pinginfoviewy
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Ping many hosts at once and watch the results in a table"
+arch=('x86_64' 'aarch64')
+url="https://github.com/silversword411/pinginfoviewy"
+license=('GPL-3.0-or-later')
+depends=('glibc' 'gcc-libs' 'qt6-base' 'qt6-multimedia')
+makedepends=('go')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP') # replaced by updpkgsums once the release is tagged
+
+_make() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -mod=readonly -modcacherw -buildvcs=false"
+  export GOPATH="$srcdir/gopath"
+  make VERSION="$pkgver" EXTRA_LDFLAGS="-linkmode=external" "$@"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  _make build
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  _make test
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  _make install DESTDIR="$pkgdir" PREFIX=/usr
+}
