@@ -105,9 +105,6 @@ deb: build
 windows-static:
 	$(CONTAINER) build -t $(WINIMAGE) packaging/windows
 	$(CONTAINER) run --rm -v "$(CURDIR)":/src -e VERSION=$(VERSION) $(WINIMAGE) packaging/windows/build.sh
-	cp LICENSE dist/windows/LICENSE.txt
-	rm -f dist/$(NAME)-$(VERSION)-windows-amd64.zip
-	cd dist/windows && zip -q ../$(NAME)-$(VERSION)-windows-amd64.zip $(NAME).exe LICENSE.txt
 
 clean:
 	rm -rf bin dist

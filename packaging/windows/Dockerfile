@@ -25,7 +25,7 @@ RUN wget -nv "https://sourceforge.net/projects/fsu0413-qtbuilds/files/Qt6.5/Wind
 FROM docker.io/library/golang:1.26-trixie
 
 RUN apt-get update && \
-    apt-get install -qy --no-install-recommends make pkg-config \
+    apt-get install -qy --no-install-recommends make pkg-config zip \
         gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 mingw-w64-x86-64-dev binutils-mingw-w64-x86-64 && \
     rm -rf /var/lib/apt/lists/*
 

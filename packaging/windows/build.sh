@@ -6,13 +6,17 @@
 # `make windows-static`, with the source tree as the working directory.
 #
 #   VERSION  version to report (default 0.1.0); a leading "v" is dropped
-#   OUT      output file (default dist/windows/pinginfoviewy.exe)
+#
+# Writes dist/windows/pinginfoviewy.exe and, for the release,
+# dist/pinginfoviewy-<version>-windows-amd64.zip with the program and the
+# licence.
 set -eu
 
 QT=${QT_STATIC:-/qt}
 VERSION=${VERSION:-0.1.0}
 VERSION=${VERSION#v}
-OUT=${OUT:-dist/windows/pinginfoviewy.exe}
+OUT=dist/windows/pinginfoviewy.exe
+ZIP=dist/pinginfoviewy-$VERSION-windows-amd64.zip
 HOST=x86_64-w64-mingw32
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -94,3 +98,9 @@ fi
 echo "$OUT: $(wc -c < "$OUT") bytes, imports only Windows DLLs:"
 echo "$imports" | tr '\n' ' '
 echo
+
+# --- zip ---------------------------------------------------------------------
+cp LICENSE dist/windows/LICENSE.txt
+rm -f "$ZIP"
+(cd dist/windows && zip -q "../$(basename "$ZIP")" pinginfoviewy.exe LICENSE.txt)
+echo "$ZIP: $(wc -c < "$ZIP") bytes"

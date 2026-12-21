@@ -5,6 +5,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -28,8 +29,13 @@ func TestRoundTrip(t *testing.T) {
 	if gotHosts != hosts {
 		t.Errorf("hosts round trip:\n got %q\nwant %q", gotHosts, hosts)
 	}
-	// The host list is a file of its own, as typed.
-	if b, _ := os.ReadFile(filepath.Join(filepath.Dir(path), "test_hosts.txt")); string(b) != hosts {
+	// The host list is a file of its own, as typed. A new file gets the
+	// line ends of the system.
+	onDisk := hosts
+	if runtime.GOOS == "windows" {
+		onDisk = strings.ReplaceAll(hosts, "\n", "\r\n")
+	}
+	if b, _ := os.ReadFile(filepath.Join(filepath.Dir(path), "test_hosts.txt")); string(b) != onDisk {
 		t.Errorf("hosts file holds %q", b)
 	}
 	// Saving what was loaded changes nothing.

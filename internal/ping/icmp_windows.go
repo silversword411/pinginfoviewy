@@ -113,6 +113,9 @@ func icmpPing(dst netip.Addr, o Options) Result {
 	} else {
 		var src uint32
 		if o.Source4.IsValid() {
+			if !o.Source4.Unmap().Is4() {
+				return Result{Status: "Source address " + o.Source4.String() + " is not an IPv4 address"}
+			}
 			b := o.Source4.Unmap().As4()
 			src = binary.LittleEndian.Uint32(b[:])
 		}
