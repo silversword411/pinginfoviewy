@@ -46,7 +46,7 @@ builds are fast.
 | `internal/config` | Settings, INI file, flag definitions |
 | `internal/arp` | MAC address lookup |
 | `internal/gui` | The Qt window |
-| `packaging` | AUR, `.deb` and portable Windows builds, release notes |
+| `packaging` | AUR, `.deb`, `.rpm` and portable Windows builds, release notes |
 | `docs` | Man page, screenshot, [release instructions](docs/RELEASING.md) |
 
 Code that differs by system lives in files named for it (`_linux.go`,

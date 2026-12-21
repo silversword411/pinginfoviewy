@@ -58,6 +58,7 @@ func run(args []string) int {
 	help := general.BoolP("help", "h", false, "display this help and exit")
 	screenshot := general.String("screenshot", "", "save a picture of the window to `FILE` and exit")
 	general.MarkHidden("screenshot")
+	completionFor := general.String("completion", "", "print the completion script of `SHELL` (bash, zsh or fish) and exit")
 	showVersion := general.BoolP("version", "V", false, "output version information and exit")
 
 	save := pflag.NewFlagSet("save", pflag.ContinueOnError)
@@ -128,6 +129,14 @@ that does not answer is a result, not an error.
 		fmt.Printf("%s %s\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\n"+
 			"This is free software: you are free to change and redistribute it.\n"+
 			"There is NO WARRANTY, to the extent permitted by law.\n", config.AppName, version)
+		return 0
+	}
+
+	if *completionFor != "" {
+		if err := writeCompletion(os.Stdout, *completionFor, config.AppName, all); err != nil {
+			fmt.Fprintf(os.Stderr, "%s: %v\n", config.AppName, err)
+			return 2
+		}
 		return 0
 	}
 

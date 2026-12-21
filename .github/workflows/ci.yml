@@ -82,6 +82,35 @@ jobs:
           path: dist/*.deb
           if-no-files-found: error
 
+  fedora:
+    runs-on: ubuntu-24.04
+    container: fedora:45
+    steps:
+      - name: Install Qt 6
+        run: |
+          dnf install -y --setopt=install_weak_deps=False git make tar gzip gcc-c++ \
+            pkgconf-pkg-config qt6-qtbase-devel qt6-qtmultimedia-devel rpm-build rpmlint
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: make test
+        env:
+          GOFLAGS: -buildvcs=false
+      - run: make rpm
+        env:
+          GOFLAGS: -buildvcs=false
+      - name: Check the package
+        run: |
+          rpmlint dist/*.rpm || true
+          dnf install -y ./dist/*.rpm
+          pinginfoviewy --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-fedora
+          path: dist/*.rpm
+          if-no-files-found: error
+
   macos:
     runs-on: macos-latest
     steps:

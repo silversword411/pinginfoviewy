@@ -53,6 +53,7 @@ Every release has ready-made downloads on the
 | Windows 10 and 11 | Download `pinginfoviewy-<version>-windows-amd64.zip`, unzip it and run `pinginfoviewy.exe`. It is one portable file: nothing to install, no administrator rights. |
 | Ubuntu 24.04 and newer | Download `pinginfoviewy_<version>_ubuntu24.04_amd64.deb`, then `sudo apt install ./pinginfoviewy_<version>_ubuntu24.04_amd64.deb` |
 | Debian 13 and newer | Download `pinginfoviewy_<version>_debian13_amd64.deb`, then `sudo apt install ./pinginfoviewy_<version>_debian13_amd64.deb` |
+| Fedora 45 | Download `pinginfoviewy-<version>-1.fc45.x86_64.rpm`, then `sudo dnf install ./pinginfoviewy-<version>-1.fc45.x86_64.rpm` |
 | Arch Linux | From the AUR: `yay -S pinginfoviewy` (or any other AUR helper) |
 | Other Linux | Install Qt 6 (Widgets and Multimedia), download `pinginfoviewy-<version>-linux-amd64.tar.gz`, unpack it and run `./pinginfoviewy` |
 | macOS (Apple silicon) | `brew install qt`, download `pinginfoviewy-<version>-macos-arm64.tar.gz`, unpack it and run `./pinginfoviewy` from a terminal |
@@ -63,8 +64,14 @@ blocks the program, run `xattr -d com.apple.quarantine pinginfoviewy` once.
 The macOS download is a plain executable, not an `.app` bundle, and has had
 less testing than Linux and Windows.
 
-The `.deb` packages are not in an apt repository, so `apt upgrade` does not
-update them; install the newer file the same way.
+`SHA256SUMS` on the releases page holds the checksum of every download;
+`sha256sum --check --ignore-missing SHA256SUMS` checks the ones you have. A
+release that also has `SHA256SUMS.asc` is signed, and its notes say how to
+check the signature.
+
+The `.deb` and `.rpm` packages are not in a package repository, so
+`apt upgrade` and `dnf upgrade` do not update them; install the newer file
+the same way.
 
 ## Build from source
 
@@ -87,7 +94,7 @@ Multimedia).
 git clone https://github.com/silversword411/pinginfoviewy.git
 cd pinginfoviewy
 make build                 # creates bin/pinginfoviewy
-sudo make install          # optional: /usr/local, with menu entry, icon and man page
+sudo make install          # optional: /usr/local, with menu entry, icon, man page and completions
 ```
 
 The first build compiles the Qt binding and takes several minutes.
@@ -108,8 +115,9 @@ cross-compiled on Linux, in a container, with podman or docker:
 make windows-static        # creates dist/pinginfoviewy-<version>-windows-amd64.zip
 ```
 
-`make deb` builds the `.deb` package on Debian or Ubuntu, and `make tarball`
-the `.tar.gz` on Linux or macOS. [docs/RELEASING.md](docs/RELEASING.md)
+`make deb` builds the `.deb` package on Debian or Ubuntu, `make rpm` the
+`.rpm` package on Fedora (it needs `rpm-build`), and `make tarball` the
+`.tar.gz` on Linux or macOS. [docs/RELEASING.md](docs/RELEASING.md)
 describes how a release is made.
 
 ### Ping permission on Linux
@@ -179,6 +187,7 @@ change them in the window.
 | `-f`, `--load-file FILE` | Read the host list from FILE (`-` for standard input) |
 | `--config NAME` | Use a saved configuration by name, or a configuration file by path |
 | `-h`, `--help` | Show every option |
+| `--completion SHELL` | Print the completion script for bash, zsh or fish |
 | `-V`, `--version` | Show the version |
 
 With a save option the program opens no window: it pings every host,
@@ -200,6 +209,14 @@ that run, for example `--interval 2`, `--ping-timeout 1000`,
 `--desc-format`, `--ipv6`, `--ping-size 64`, `--ttl 32`,
 `--max-concurrent-pings 100`. Boolean options are switched off with
 `--name=false`. `pinginfoviewy --help` lists all of them.
+
+The packages and `make install` set up Tab completion of options, files and
+host names for bash, zsh and fish. For the tarball, write the script
+yourself, for example in bash:
+
+```sh
+pinginfoviewy --completion bash > ~/.local/share/bash-completion/completions/pinginfoviewy
+```
 
 Examples:
 

@@ -63,16 +63,20 @@ system stops the release before anything is published.
 | --- | --- | --- |
 | `linux` | Ubuntu 24.04 | `pinginfoviewy_<ver>_ubuntu24.04_amd64.deb`, `pinginfoviewy-<ver>-linux-amd64.tar.gz` |
 | `debian` | Debian 13 container | `pinginfoviewy_<ver>_debian13_amd64.deb` |
+| `fedora` | Fedora 45 container | `pinginfoviewy-<ver>-1.fc45.x86_64.rpm` |
 | `macos` | macOS, Apple silicon | `pinginfoviewy-<ver>-macos-arm64.tar.gz` |
 | `windows` | Windows, MSYS2 | nothing; runs the tests and the smoke test on Windows |
 | `windows-portable` | Ubuntu 24.04 | `pinginfoviewy-<ver>-windows-amd64.zip` |
 | `windows-portable-test` | Windows | nothing; unzips the download on a machine without Qt and runs it |
 
-Each `.deb` is installed in its job and the program started, so a package
-that cannot be installed stops the release.
+Each `.deb` and the `.rpm` is installed in its job and the program started,
+so a package that cannot be installed stops the release.
 
-**Publish.** The `publish` job collects the files, writes `SHA256SUMS` and
-creates the GitHub release. The notes have three parts:
+**Publish.** The `publish` job collects the files, writes `SHA256SUMS`,
+signs it as `SHA256SUMS.asc` if the release key is set up (see
+[Signing the checksums](#signing-the-checksums)) and creates the GitHub
+release. The notes have three parts, and a signed release adds how to check
+the signature:
 
 1. the version's section of `CHANGELOG.md`;
 2. the "Downloads" table from `packaging/release-notes-footer.md`, which says
@@ -96,8 +100,9 @@ Watch it under **Actions > Release**, or with `gh run watch`.
 
 ## 4. Check the release
 
-On the release page there are six files: two `.deb`, two `.tar.gz`, one
-`.zip` and `SHA256SUMS`. Then try at least the ones you can:
+On the release page there are seven files: two `.deb`, one `.rpm`, two
+`.tar.gz`, one `.zip` and `SHA256SUMS`, plus `SHA256SUMS.asc` when the
+release is signed. Then try at least the ones you can:
 
 ```sh
 sudo apt install ./pinginfoviewy_1.2.3_ubuntu24.04_amd64.deb
@@ -148,8 +153,67 @@ Then commit the changed `packaging/aur/PKGBUILD` here too. `.SRCINFO`, the
 downloaded source and the built packages in `packaging/aur` are ignored by
 git.
 
-If only the packaging changes (a dependency, a build flag), keep `pkgver`
-and raise `pkgrel` instead.
+### Rules
+
+These keep AUR helpers, which cache what they download by file name, from
+building something other than what was released.
+
+- **A new program is a new `pkgver`.** Raise `pkgrel` alone only when the
+  packaging changed (a dependency, a build flag) and the source did not.
+- **A published tag and its release files never change.** A moved tag or a
+  replaced file keeps its name, so helpers reuse their cached copy and the
+  checksum fails for some users and not for others. Release a new patch
+  version instead.
+- **`.SRCINFO` is regenerated with every push.** The AUR website and the
+  helpers read it, not the `PKGBUILD`.
+- **Pre-releases stay out of the AUR package.** `pkgver` cannot contain a
+  `-`, and `yay -S pinginfoviewy` should give the latest stable version. If
+  testers ever need one, make it a package of its own
+  (`pinginfoviewy-rc`, with `pkgver=1.2.3rc1` and `conflicts` and `provides`
+  set to `pinginfoviewy`).
+- **Checksums of release files come from the release's `SHA256SUMS`, by
+  file name.** This matters once the package downloads release files (a
+  `pinginfoviewy-bin` package) or has a source per architecture:
+  `updpkgsums` hashes the files it finds on disk, and when two
+  architectures save their download under one local name it fills in the
+  sum of the first for both. Check `SHA256SUMS.asc` first when the release
+  is signed. Today's package has one source, the tag's tarball, for which
+  `updpkgsums` is right.
+
+## Signing the checksums
+
+A release is signed when the repository has a release key. Until it has
+one, the `Sign the checksums` step prints a warning and the release is
+published with `SHA256SUMS` only.
+
+One-time setup:
+
+```sh
+# 1. a key that only signs; choose a passphrase when asked
+gpg --quick-generate-key "PingInfoViewY releases <silversword411@users.noreply.github.com>" ed25519 sign never
+gpg --list-keys --with-fingerprint "PingInfoViewY releases"    # note the fingerprint
+
+# 2. the public half goes into the repository
+gpg --armor --export <fingerprint> > packaging/release-key.asc
+git add packaging/release-key.asc && git commit -m "Add the release key" && git push
+
+# 3. the private half and the passphrase become repository secrets
+gpg --armor --export-secret-keys <fingerprint> | gh secret set GPG_PRIVATE_KEY
+gh secret set GPG_PASSPHRASE          # type the passphrase when asked
+```
+
+Keep a copy of the private key somewhere that is not GitHub. If it is
+lost, make a new key and replace `packaging/release-key.asc`; older
+releases stay checkable with the old public key from the git history.
+
+`packaging/sign-checksums.sh` does the signing. It checks the signature
+against `packaging/release-key.asc` and stops the release if they do not
+match, so the key in the secrets and the key users import cannot drift
+apart. It then adds a "Checking a download" section to the release notes
+with the fingerprint and the commands. Try the setup with a pre-release tag.
+
+Only `SHA256SUMS` is signed: it vouches for every file listed in it. The
+tag's source tarball, which the AUR package builds from, is not in it.
 
 ## How the downloads are built
 
@@ -160,6 +224,7 @@ before tagging.
 | --- | --- | --- |
 | `make tarball` | Linux, macOS | `pinginfoviewy-<ver>-<system>-<arch>.tar.gz` |
 | `make deb` | Debian, Ubuntu | `pinginfoviewy_<ver>_<distro>_<arch>.deb` |
+| `make rpm` | Fedora | `pinginfoviewy-<ver>-1.<distro>.<arch>.rpm` |
 | `make windows-static` | Linux with podman or docker | `pinginfoviewy-<ver>-windows-amd64.zip` |
 
 Pass the version when there is no tag to take it from: `make deb VERSION=1.2.3`.
@@ -170,6 +235,18 @@ the names differ between releases (`libqt6widgets6` on Debian 13,
 distribution, built on that distribution. To support another release, add a
 job like `debian` to `ci.yml` with its container image, and a row to
 `packaging/release-notes-footer.md`.
+
+**The `.rpm`** is built the same way, on the Fedora release it is for:
+`packaging/rpm/pinginfoviewy.spec` packages the files of `make install`,
+and `rpmbuild` works out the Qt libraries it depends on. The package
+requires the Qt version it was built with or newer, so it is for that
+Fedora release. In the file name `1` is the package release and `fc45` the
+Fedora release. Inside the package a `-` in the version is written `~`
+(`1.2.3~rc1`), because rpm does not allow `-` there; the file name keeps
+the version of the tag. To support another Fedora release, add a job like
+`fedora` to `ci.yml` with its container image, and a row to
+`packaging/release-notes-footer.md`. When Fedora 46 replaces 45, change the
+image and the `fc45` in the README and the footer.
 
 **The portable Windows program** is cross-compiled on Linux inside the
 container image of `packaging/windows/Dockerfile`: Go, MinGW-w64 and a
@@ -187,4 +264,5 @@ its source is public; the zip carries the licence text.
 - Code signing. The Windows and macOS programs are unsigned, and the
   release notes say how to get past the warnings.
 - A macOS `.app` bundle and Intel build; arm64 builds for Linux and Windows.
-- An apt repository. Users install a newer `.deb` by hand.
+- An apt or dnf repository. Users install a newer `.deb` or `.rpm` by hand.
+- Other packages that are planned are listed in [TODO.md](../TODO.md).

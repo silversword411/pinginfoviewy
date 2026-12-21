@@ -27,7 +27,7 @@ EXE     := .exe
 GO_LDFLAGS += -H windowsgui
 endif
 
-.PHONY: all build test vet smoke install uninstall tarball deb windows-static clean
+.PHONY: all build test vet smoke install uninstall tarball deb rpm windows-static clean
 
 all: build
 
@@ -54,6 +54,12 @@ install: build
 	install -Dm644 assets/$(APPID).metainfo.xml $(DESTDIR)$(PREFIX)/share/metainfo/$(APPID).metainfo.xml
 	install -Dm644 docs/$(NAME).1 $(DESTDIR)$(PREFIX)/share/man/man1/$(NAME).1
 	install -Dm644 LICENSE $(DESTDIR)$(PREFIX)/share/licenses/$(NAME)/LICENSE
+	install -d $(DESTDIR)$(PREFIX)/share/bash-completion/completions \
+		$(DESTDIR)$(PREFIX)/share/zsh/site-functions \
+		$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d
+	bin/$(NAME) --completion bash > $(DESTDIR)$(PREFIX)/share/bash-completion/completions/$(NAME)
+	bin/$(NAME) --completion zsh > $(DESTDIR)$(PREFIX)/share/zsh/site-functions/_$(NAME)
+	bin/$(NAME) --completion fish > $(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/$(NAME).fish
 
 uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/bin/$(NAME) \
@@ -61,7 +67,10 @@ uninstall:
 		$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/$(NAME).svg \
 		$(DESTDIR)$(PREFIX)/share/metainfo/$(APPID).metainfo.xml \
 		$(DESTDIR)$(PREFIX)/share/man/man1/$(NAME).1 \
-		$(DESTDIR)$(PREFIX)/share/licenses/$(NAME)/LICENSE
+		$(DESTDIR)$(PREFIX)/share/licenses/$(NAME)/LICENSE \
+		$(DESTDIR)$(PREFIX)/share/bash-completion/completions/$(NAME) \
+		$(DESTDIR)$(PREFIX)/share/zsh/site-functions/_$(NAME) \
+		$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/$(NAME).fish
 
 # Builds dist/pinginfoviewy-<version>-<system>-<arch>.tar.gz: the program
 # as built here, to run from any directory. It needs Qt 6 on the machine.
@@ -98,6 +107,26 @@ deb: build
 		-e "s/@DEPENDS@/$$depends/" packaging/deb/control.in > dist/deb/DEBIAN/control; \
 	dpkg-deb --build --root-owner-group dist/deb "dist/$(NAME)_$${version}_$${distro}_$${arch}.deb"
 	rm -rf dist/deb dist/shlibdeps
+
+# Builds dist/pinginfoviewy-<version>-1.<distro>.<arch>.rpm, for example
+# pinginfoviewy-1.2.3-1.fc45.x86_64.rpm. Run it on the Fedora release the
+# package is for: rpmbuild works out the Qt packages it depends on from the
+# libraries the program was linked against. Inside the package a "-" of the
+# version becomes "~" (1.2.3-rc1 is 1.2.3~rc1), which rpm sorts before 1.2.3.
+rpm: build
+	rm -rf dist/rpm
+	$(MAKE) install DESTDIR=dist/rpm/root PREFIX=/usr VERSION=$(VERSION)
+	set -e; \
+	version=$$(echo '$(VERSION)' | tr - '~'); \
+	case "$$version" in [0-9]*) ;; *) version="0~$$version" ;; esac; \
+	rpmbuild -bb --quiet \
+		--define "_topdir $(CURDIR)/dist/rpm/build" \
+		--define "_rpmdir $(CURDIR)/dist" \
+		--define "_rpmfilename $(NAME)-$(VERSION)-%%{RELEASE}.%%{ARCH}.rpm" \
+		--define "pkg_version $$version" \
+		--define "stagedir $(CURDIR)/dist/rpm/root" \
+		packaging/rpm/$(NAME).spec
+	rm -rf dist/rpm
 
 # Builds dist/pinginfoviewy-<version>-windows-amd64.zip: one portable
 # pinginfoviewy.exe with Qt linked in. Cross-compiled in a container, so it

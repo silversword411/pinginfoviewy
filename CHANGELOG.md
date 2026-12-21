@@ -55,8 +55,14 @@ uses [Semantic Versioning](https://semver.org/).
   default gateway) and an Internet group (1.1.1.1).
 - Ready-made downloads with every release: a portable Windows program
   (one `pinginfoviewy.exe` in a zip, Qt linked in), `.deb` packages for
-  Ubuntu 24.04 and Debian 13, a Linux tarball and a macOS tarball. An AUR
+  Ubuntu 24.04 and Debian 13, an `.rpm` package for Fedora 45, a Linux
+  tarball and a macOS tarball. An AUR
   package for Arch Linux.
 - A man page, `pinginfoviewy(1)`, and AppStream metadata for software
   centres, both installed by `make install`.
+- Tab completion of options, files and host names in bash, zsh and fish,
+  installed by the packages and `make install`; `--completion SHELL` prints
+  the script.
+- Releases can carry `SHA256SUMS.asc`, a signature of the checksums made
+  with the project's release key.
 - The Windows program carries its icon and version details.

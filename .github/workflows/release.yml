@@ -32,6 +32,13 @@ jobs:
         run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
       - name: Release notes
         run: packaging/release-notes.sh "$GITHUB_REF_NAME" > notes.md && cat notes.md
+      # Writes dist/SHA256SUMS.asc when the release key is set up; see
+      # "Signing the checksums" in docs/RELEASING.md.
+      - name: Sign the checksums
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: packaging/sign-checksums.sh dist/SHA256SUMS notes.md
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
