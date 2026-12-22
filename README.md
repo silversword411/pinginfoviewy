@@ -54,7 +54,7 @@ Every release has ready-made downloads on the
 | Ubuntu 24.04 and newer | Download `pinginfoviewy_<version>_ubuntu24.04_amd64.deb`, then `sudo apt install ./pinginfoviewy_<version>_ubuntu24.04_amd64.deb` |
 | Debian 13 and newer | Download `pinginfoviewy_<version>_debian13_amd64.deb`, then `sudo apt install ./pinginfoviewy_<version>_debian13_amd64.deb` |
 | Fedora 45 | Download `pinginfoviewy-<version>-1.fc45.x86_64.rpm`, then `sudo dnf install ./pinginfoviewy-<version>-1.fc45.x86_64.rpm` |
-| Arch Linux | Download `pinginfoviewy-<version>-1-x86_64.pkg.tar.zst`, then `sudo pacman -U pinginfoviewy-<version>-1-x86_64.pkg.tar.zst`. Or from the AUR: `yay -S pinginfoviewy` (or any other AUR helper) |
+| Arch Linux | Download `pinginfoviewy-<version>-1-x86_64.pkg.tar.zst`, then `sudo pacman -U pinginfoviewy-<version>-1-x86_64.pkg.tar.zst` |
 | Other Linux | Install Qt 6 (Widgets and Multimedia), download `pinginfoviewy-<version>-linux-amd64.tar.gz`, unpack it and run `./pinginfoviewy` |
 | macOS | `brew install qt`, download `pinginfoviewy-<version>-macos-arm64.tar.gz` (Apple silicon) or `pinginfoviewy-<version>-macos-amd64.tar.gz` (Intel), unpack it and run `./pinginfoviewy` from a terminal |
 

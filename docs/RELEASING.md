@@ -2,8 +2,8 @@
 
 For maintainers. A release is made by pushing a version tag: GitHub Actions
 then tests and builds the program for every system, writes the release
-notes and publishes the release. The only manual part afterwards is the AUR
-package.
+notes and publishes the release. Nothing is done by hand afterwards until
+the AUR package exists (see [below](#5-update-the-aur-package-pending)).
 
 ## Summary
 
@@ -13,7 +13,6 @@ package.
 git tag -a v1.2.3 -m "PingInfoViewY 1.2.3"
 git push origin v1.2.3
 # 3. wait for the Release workflow, check the release page
-# 4. update the AUR package (see below)
 ```
 
 ## Version numbers
@@ -114,7 +113,12 @@ On Windows, unzip `pinginfoviewy-1.2.3-windows-amd64.zip` into an empty
 folder and start `pinginfoviewy.exe`. The zip holds that file and the
 licence, nothing else.
 
-## 5. Update the AUR package
+## 5. Update the AUR package (pending)
+
+> **Pending.** There is no AUR package yet: the project has no AUR account.
+> Until there is one, skip this section, and keep the AUR out of the README
+> and `packaging/release-notes-footer.md`. Arch users install the
+> `.pkg.tar.zst` of the release. See [TODO.md](../TODO.md).
 
 The release carries a ready-built Arch package, made by `make archpkg` from
 the same PKGBUILD. The AUR package is separate: it is built by its users
@@ -267,5 +271,7 @@ its source is public; the zip carries the licence text.
 - Code signing. The Windows and macOS programs are unsigned, and the
   release notes say how to get past the warnings.
 - A macOS `.app` bundle; arm64 builds for Linux and Windows.
-- An apt or dnf repository. Users install a newer `.deb` or `.rpm` by hand.
+- An apt or dnf repository (pending: the accounts for an Ubuntu PPA and a
+  Fedora Copr project are not set up yet, see [TODO.md](../TODO.md)). Users
+  install a newer `.deb` or `.rpm` by hand.
 - Other packages that are planned are listed in [TODO.md](../TODO.md).
