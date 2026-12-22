@@ -111,8 +111,40 @@ jobs:
           path: dist/*.rpm
           if-no-files-found: error
 
+  # The Arch Linux package, built with makepkg from the PKGBUILD of the AUR
+  # package. makepkg refuses to run as root, hence the "build" user.
+  arch:
+    runs-on: ubuntu-24.04
+    container: archlinux:latest
+    steps:
+      - name: Install Qt 6
+        run: pacman -Syu --noconfirm --needed base-devel git go qt6-base qt6-multimedia
+      - uses: actions/checkout@v4
+      - name: Build the package
+        run: |
+          useradd --create-home build
+          chown -R build .
+          su build -c "make archpkg VERSION='$VERSION'"
+      - name: Check the package
+        run: |
+          pacman -U --noconfirm dist/*.pkg.tar.zst
+          pinginfoviewy --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-arch
+          path: dist/*.pkg.tar.zst
+          if-no-files-found: error
+
   macos:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest # Apple silicon
+            arch: arm64
+          - runner: macos-15-intel
+            arch: amd64
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -125,8 +157,8 @@ jobs:
       - run: bin/pinginfoviewy --version
       - uses: actions/upload-artifact@v4
         with:
-          name: release-macos
-          path: dist/*.tar.gz
+          name: release-macos-${{ matrix.arch }}
+          path: dist/*-macos-${{ matrix.arch }}.tar.gz
           if-no-files-found: error
 
   # The Windows code, built and tested on Windows with Qt as DLLs.

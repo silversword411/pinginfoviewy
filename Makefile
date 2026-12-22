@@ -27,7 +27,7 @@ EXE     := .exe
 GO_LDFLAGS += -H windowsgui
 endif
 
-.PHONY: all build test vet smoke install uninstall tarball deb rpm windows-static clean
+.PHONY: all build test vet smoke install uninstall tarball deb rpm archpkg windows-static clean
 
 all: build
 
@@ -127,6 +127,24 @@ rpm: build
 		--define "stagedir $(CURDIR)/dist/rpm/root" \
 		packaging/rpm/$(NAME).spec
 	rm -rf dist/rpm
+
+# Builds dist/pinginfoviewy-<version>-1-<arch>.pkg.tar.zst on Arch Linux,
+# for example pinginfoviewy-1.2.3-1-x86_64.pkg.tar.zst, with makepkg and the
+# PKGBUILD of the AUR package, from this source tree in place of the tag's
+# download. makepkg refuses to run as root. Inside the package a "-" of the
+# version becomes "_" (1.2.3-rc1 is 1.2.3_rc1), as pacman allows no "-" there.
+archpkg:
+	rm -rf dist/arch
+	mkdir -p dist/arch
+	set -e; \
+	pkgver=$$(echo '$(VERSION)' | tr - _); \
+	sed "s/^pkgver=.*/pkgver=$$pkgver/" packaging/aur/PKGBUILD > dist/arch/PKGBUILD; \
+	tar --exclude=./.git --exclude=./bin --exclude=./dist \
+		--transform "s,^\.,$(NAME)-$$pkgver," -czf "dist/arch/$(NAME)-$$pkgver.tar.gz" .; \
+	cd dist/arch; \
+	PKGDEST="$$PWD" makepkg --force --skipchecksums; \
+	mv "$(NAME)-$$pkgver-1-$$(uname -m).pkg.tar.zst" "../$(NAME)-$(VERSION)-1-$$(uname -m).pkg.tar.zst"
+	rm -rf dist/arch
 
 # Builds dist/pinginfoviewy-<version>-windows-amd64.zip: one portable
 # pinginfoviewy.exe with Qt linked in. Cross-compiled in a container, so it

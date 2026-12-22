@@ -64,7 +64,8 @@ system stops the release before anything is published.
 | `linux` | Ubuntu 24.04 | `pinginfoviewy_<ver>_ubuntu24.04_amd64.deb`, `pinginfoviewy-<ver>-linux-amd64.tar.gz` |
 | `debian` | Debian 13 container | `pinginfoviewy_<ver>_debian13_amd64.deb` |
 | `fedora` | Fedora 45 container | `pinginfoviewy-<ver>-1.fc45.x86_64.rpm` |
-| `macos` | macOS, Apple silicon | `pinginfoviewy-<ver>-macos-arm64.tar.gz` |
+| `arch` | Arch Linux container | `pinginfoviewy-<ver>-1-x86_64.pkg.tar.zst` |
+| `macos` | macOS, Apple silicon and Intel | `pinginfoviewy-<ver>-macos-arm64.tar.gz`, `pinginfoviewy-<ver>-macos-amd64.tar.gz` |
 | `windows` | Windows, MSYS2 | nothing; runs the tests and the smoke test on Windows |
 | `windows-portable` | Ubuntu 24.04 | `pinginfoviewy-<ver>-windows-amd64.zip` |
 | `windows-portable-test` | Windows | nothing; unzips the download on a machine without Qt and runs it |
@@ -100,8 +101,8 @@ Watch it under **Actions > Release**, or with `gh run watch`.
 
 ## 4. Check the release
 
-On the release page there are seven files: two `.deb`, one `.rpm`, two
-`.tar.gz`, one `.zip` and `SHA256SUMS`, plus `SHA256SUMS.asc` when the
+On the release page there are nine files: two `.deb`, one `.rpm`, one
+`.pkg.tar.zst`, three `.tar.gz`, one `.zip` and `SHA256SUMS`, plus `SHA256SUMS.asc` when the
 release is signed. Then try at least the ones you can:
 
 ```sh
@@ -115,8 +116,9 @@ licence, nothing else.
 
 ## 5. Update the AUR package
 
-The Arch package is built by its users from the source of the tag, so it is
-updated after the release exists. `packaging/aur/PKGBUILD` is the reference
+The release carries a ready-built Arch package, made by `make archpkg` from
+the same PKGBUILD. The AUR package is separate: it is built by its users
+from the source of the tag, so it is updated after the release exists. `packaging/aur/PKGBUILD` is the reference
 copy; the published one is in the AUR's own git repository.
 
 One-time setup:
@@ -225,6 +227,7 @@ before tagging.
 | `make tarball` | Linux, macOS | `pinginfoviewy-<ver>-<system>-<arch>.tar.gz` |
 | `make deb` | Debian, Ubuntu | `pinginfoviewy_<ver>_<distro>_<arch>.deb` |
 | `make rpm` | Fedora | `pinginfoviewy-<ver>-1.<distro>.<arch>.rpm` |
+| `make archpkg` | Arch Linux, not as root | `pinginfoviewy-<ver>-1-<arch>.pkg.tar.zst` |
 | `make windows-static` | Linux with podman or docker | `pinginfoviewy-<ver>-windows-amd64.zip` |
 
 Pass the version when there is no tag to take it from: `make deb VERSION=1.2.3`.
@@ -263,6 +266,6 @@ its source is public; the zip carries the licence text.
 
 - Code signing. The Windows and macOS programs are unsigned, and the
   release notes say how to get past the warnings.
-- A macOS `.app` bundle and Intel build; arm64 builds for Linux and Windows.
+- A macOS `.app` bundle; arm64 builds for Linux and Windows.
 - An apt or dnf repository. Users install a newer `.deb` or `.rpm` by hand.
 - Other packages that are planned are listed in [TODO.md](../TODO.md).

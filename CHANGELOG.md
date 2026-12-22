@@ -56,8 +56,8 @@ uses [Semantic Versioning](https://semver.org/).
 - Ready-made downloads with every release: a portable Windows program
   (one `pinginfoviewy.exe` in a zip, Qt linked in), `.deb` packages for
   Ubuntu 24.04 and Debian 13, an `.rpm` package for Fedora 45, a Linux
-  tarball and a macOS tarball. An AUR
-  package for Arch Linux.
+  tarball, macOS tarballs for Apple silicon and Intel, and a package for
+  Arch Linux, which is also in the AUR.
 - A man page, `pinginfoviewy(1)`, and AppStream metadata for software
   centres, both installed by `make install`.
 - Tab completion of options, files and host names in bash, zsh and fish,

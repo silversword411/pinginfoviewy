@@ -6,9 +6,10 @@
 | Ubuntu 24.04 and newer | `pinginfoviewy_@VERSION@_ubuntu24.04_amd64.deb` | `sudo apt install ./pinginfoviewy_@VERSION@_ubuntu24.04_amd64.deb` |
 | Debian 13 and newer | `pinginfoviewy_@VERSION@_debian13_amd64.deb` | `sudo apt install ./pinginfoviewy_@VERSION@_debian13_amd64.deb` |
 | Fedora 45 | `pinginfoviewy-@VERSION@-1.fc45.x86_64.rpm` | `sudo dnf install ./pinginfoviewy-@VERSION@-1.fc45.x86_64.rpm` |
-| Arch Linux | [AUR: pinginfoviewy](https://aur.archlinux.org/packages/pinginfoviewy) | `yay -S pinginfoviewy` |
+| Arch Linux | `pinginfoviewy-@VERSION@-1-x86_64.pkg.tar.zst` | `sudo pacman -U pinginfoviewy-@VERSION@-1-x86_64.pkg.tar.zst`, or from the [AUR](https://aur.archlinux.org/packages/pinginfoviewy): `yay -S pinginfoviewy` |
 | Other Linux, x86-64 | `pinginfoviewy-@VERSION@-linux-amd64.tar.gz` | Install Qt 6 (Widgets and Multimedia) from your distribution, unpack and run `./pinginfoviewy`. |
 | macOS, Apple silicon | `pinginfoviewy-@VERSION@-macos-arm64.tar.gz` | `brew install qt`, unpack and run `./pinginfoviewy` from a terminal. |
+| macOS, Intel | `pinginfoviewy-@VERSION@-macos-amd64.tar.gz` | The same. |
 
 `SHA256SUMS` holds the checksums of these files: `sha256sum --check --ignore-missing SHA256SUMS`.
 
